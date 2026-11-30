@@ -12,10 +12,10 @@
         <el-card shadow="never"><p class="stat-num">{{ books.length }}</p><p class="stat-label">藏书品种</p></el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="never"><p class="stat-num">{{ totalStock }}</p><p class="stat-label">馆藏总量（本）</p></el-card>
+        <el-card shadow="never"><p class="stat-num">{{ totalHoldings }}</p><p class="stat-label">馆藏总量（本）</p></el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="never"><p class="stat-num">{{ borrowedCount }}</p><p class="stat-label">当前在借（人次）</p></el-card>
+        <el-card shadow="never"><p class="stat-num">{{ borrowedCount }}</p><p class="stat-label">当前在借（本）</p></el-card>
       </el-col>
       <el-col :span="6">
         <el-card shadow="never"><p class="stat-num">{{ readers.length }}</p><p class="stat-label">注册读者</p></el-card>
@@ -59,6 +59,13 @@ export default {
     totalStock() {
       return this.books.reduce((sum, b) => sum + b.stock, 0)
     },
+    totalHoldings() {
+      const bookIds = new Set(this.books.map((book) => book.id))
+      const onLoan = this.borrows.filter(
+        (record) => record.status === 'borrowed' && bookIds.has(record.bookId)
+      ).length
+      return this.totalStock + onLoan
+    },
     borrowedCount() {
       return this.borrows.filter((r) => r.status === 'borrowed').length
     },
@@ -83,10 +90,9 @@ export default {
   mounted() {
     Promise.all([fetchBooks(), fetchBorrows(), fetchUsers()])
       .then(([books, borrows, users]) => {
-        this.readers = users.filter((u) => u.role === 'reader')   // 只统计读者，排除管理员账号
+        this.readers = users.filter((u) => u.role === 'reader')
         this.books = books
         this.borrows = borrows
-        this.readers = users
       })
       .catch(() => {})
   }

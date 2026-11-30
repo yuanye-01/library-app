@@ -126,6 +126,9 @@ export default {
     },
     save() {
       if (this.saving) return                    // 防重复提交（连点/焦点残留双触发）
+      for (const field of ['name', 'author', 'category', 'publisher', 'description']) {
+        this.form[field] = (this.form[field] || '').trim()
+      }
       this.$refs.formRef.validate(async (ok) => {
         if (!ok) return                                    // 校验不过：红字提示，不发请求
         this.saving = true
@@ -147,9 +150,13 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        await removeBook(row.id)
-        ElMessage.success('已删除')
-        await this.load()
+        try {
+          await removeBook(row.id)
+          ElMessage.success('已删除')
+          await this.load()
+        } catch (e) {
+          ElMessage.error(e.message || '删除失败')
+        }
       }).catch(() => {})
     }
   }

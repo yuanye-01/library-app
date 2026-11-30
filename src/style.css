@@ -1,11 +1,85 @@
-/* style.css —— 全局基础样式 */
+/* ============================================================
+   style.css —— 全局主题（一处定义，全站生效）
+   思路：主题色 / 圆角 / 阴影抽成 CSS 变量，页面的 el-card、
+   el-table 在这里统一微调，各页面自己只写布局相关样式。
+   ============================================================ */
+:root {
+  --brand: #1a5276;          /* 品牌深蓝（与封面/导航呼应） */
+  --brand-light: #2e86c1;    /* 品牌亮蓝（hover、强调） */
+  --bg: #eef3f8;             /* 页面底色：浅蓝灰，比纯灰更"干净" */
+  --radius: 12px;            /* 统一卡片圆角 */
+  --card-shadow: 0 2px 12px rgba(26, 82, 118, 0.08);
+  --card-shadow-hover: 0 6px 20px rgba(26, 82, 118, 0.14);
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  background: #f0f2f5;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  /* 顶部一点点品牌色晕染，页面不再是"死灰" */
+  background:
+    radial-gradient(1200px 300px at 50% -50px, rgba(46, 134, 193, 0.12), transparent),
+    var(--bg);
   color: #303133;
   font-size: 14px;
 }
+
 #app { min-height: 100vh; }
-.page { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+
+/* 页面通用容器：稍加宽、留白舒服一点 */
+.page {
+  max-width: 1080px;
+  margin: 26px auto;
+  padding: 0 20px;
+  animation: page-in 0.25s ease-out;    /* 路由切换淡入 */
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
 .muted { color: #909399; font-size: 13px; margin: 6px 0 14px; }
+
+/* ---------- Element Plus 全局统一微调 ---------- */
+
+/* 卡片：圆角 + 柔和阴影，hover 轻微抬升（表格类卡片不加动效，避免晃眼） */
+.el-card {
+  border-radius: var(--radius);
+  border: none;
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.25s;
+}
+.el-card:hover { box-shadow: var(--card-shadow-hover); }
+
+/* 表格：表头灰底居中、行 hover 浅蓝、斑马纹 */
+.el-table {
+  border-radius: 8px;
+}
+.el-table th.el-table__cell {
+  background: #f4f7fa;
+  color: #475769;
+  font-weight: 600;
+}
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: #fafcfe;
+}
+
+/* 主按钮统一用品牌蓝（Element 默认 #409eff 偏亮） */
+.el-button--primary {
+  --el-button-bg-color: var(--brand);
+  --el-button-border-color: var(--brand);
+  --el-button-hover-bg-color: var(--brand-light);
+  --el-button-hover-border-color: var(--brand-light);
+}
+
+/* 对话框 / 消息框圆角跟上主题 */
+.el-dialog, .el-message-box { border-radius: var(--radius); }
+
+/* 滚动条：细 + 半透明，不再是 Windows 默认粗条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(26, 82, 118, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(26, 82, 118, 0.45); }
+::-webkit-scrollbar-track { background: transparent; }

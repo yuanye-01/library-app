@@ -1,9 +1,39 @@
 {
   "users": [
-    { "id": "u1", "username": "admin", "password": "123456", "name": "张管理员", "role": "admin", "status": "active" },
-    { "id": "u2", "username": "reader", "password": "123456", "name": "李读者", "role": "reader", "status": "active" },
-    { "id": "u3", "username": "wangxm", "password": "123456", "name": "王小明", "role": "reader", "status": "active" },
-    { "id": "u4", "username": "zhaomin", "password": "123456", "name": "赵敏", "role": "reader", "status": "frozen" }
+    {
+      "id": "u1",
+      "username": "admin",
+      "password": "123456",
+      "name": "张管理员",
+      "role": "admin",
+      "status": "active"
+    },
+    {
+      "id": "u2",
+      "username": "reader",
+      "name": "李读者",
+      "role": "reader",
+      "status": "active",
+      "borrowedCount": 2,
+      "overdueCount": 1,
+      "password": "123456"
+    },
+    {
+      "id": "u3",
+      "username": "wangxm",
+      "password": "123456",
+      "name": "王小明",
+      "role": "reader",
+      "status": "active"
+    },
+    {
+      "id": "u4",
+      "username": "zhaomin",
+      "password": "123456",
+      "name": "赵敏",
+      "role": "reader",
+      "status": "frozen"
+    }
   ],
   "books": [
     {
@@ -11,7 +41,7 @@
       "name": "Vue.js前端开发实战（第2版）",
       "author": "黑马程序员",
       "category": "前端开发",
-      "stock": 4,
+      "stock": 5,
       "publisher": "人民邮电出版社",
       "description": "以实战为导向讲解 Vue 3 组件、路由、状态管理与项目开发流程，配套课程实验教材。"
     },
@@ -65,7 +95,7 @@
       "name": "Python编程：从入门到实践",
       "author": "埃里克·马瑟斯",
       "category": "编程语言",
-      "stock": 5,
+      "stock": 7,
       "publisher": "人民邮电出版社",
       "description": "零基础友好的 Python 教程，语法部分之后附三个完整项目实战。"
     },
@@ -92,9 +122,18 @@
       "name": "大话设计模式",
       "author": "程杰",
       "category": "软件工程",
-      "stock": 2,
+      "stock": 0,
       "publisher": "清华大学出版社",
       "description": "用对话体和小故事讲解 23 种设计模式，入门友好。"
+    },
+    {
+      "id": "nS9jKZZtCPY",
+      "name": "12345",
+      "author": "11",
+      "category": "数据库",
+      "publisher": "",
+      "stock": 4,
+      "description": ""
     }
   ],
   "borrowRecords": [
@@ -103,7 +142,7 @@
       "bookId": "b6",
       "userId": "u2",
       "borrowDate": "2026-10-10",
-      "dueDate": "2026-11-01",
+      "dueDate": "2026-11-09",
       "status": "borrowed"
     },
     {
@@ -112,7 +151,10 @@
       "userId": "u2",
       "borrowDate": "2026-11-05",
       "dueDate": "2026-12-05",
-      "status": "borrowed"
+      "status": "returned",
+      "bookName": "Vue.js前端开发实战（第2版）",
+      "overdue": false,
+      "returnDate": "2026-11-20"
     },
     {
       "id": "r3",
@@ -137,6 +179,78 @@
       "borrowDate": "2026-09-20",
       "dueDate": "2026-10-20",
       "status": "borrowed"
+    },
+    {
+      "bookId": "b1",
+      "userId": "u2",
+      "borrowDate": "2026-11-20",
+      "dueDate": "2026-12-20",
+      "status": "borrowed",
+      "id": "Ub3xoRTgnU8"
+    },
+    {
+      "bookId": "b7",
+      "userId": "u2",
+      "borrowDate": "2026-11-20",
+      "dueDate": "2026-12-20",
+      "status": "returned",
+      "id": "xNq2GUteiVI",
+      "bookName": "Python编程：从入门到实践",
+      "overdue": false,
+      "returnDate": "2026-11-20"
+    },
+    {
+      "bookId": "b7",
+      "userId": "u2",
+      "borrowDate": "2026-11-20",
+      "dueDate": "2026-12-20",
+      "status": "returned",
+      "id": "UVDWNMo7TlU",
+      "bookName": "Python编程：从入门到实践",
+      "overdue": false,
+      "returnDate": "2026-11-20"
+    },
+    {
+      "bookId": "b10",
+      "userId": "u2",
+      "borrowDate": "2026-11-20",
+      "dueDate": "2026-12-20",
+      "status": "returned",
+      "id": "cQPIwPzPjFo",
+      "bookName": "大话设计模式",
+      "overdue": false,
+      "returnDate": "2026-11-20"
+    },
+    {
+      "bookId": "b10",
+      "userId": "u2",
+      "borrowDate": "2026-11-20",
+      "dueDate": "2026-12-20",
+      "status": "returned",
+      "id": "1lO8AvDYJGY",
+      "bookName": "大话设计模式",
+      "overdue": false,
+      "returnDate": "2026-11-20"
+    },
+    {
+      "bookId": "nS9jKZZtCPY",
+      "userId": "u2",
+      "borrowDate": "2026-11-20",
+      "dueDate": "2026-12-20",
+      "status": "returned",
+      "id": "GhOmDILm6Qc",
+      "bookName": "12345",
+      "overdue": false,
+      "returnDate": "2026-11-20"
+    },
+    {
+      "bookId": "nS9jKZZtCPY",
+      "userId": "u2",
+      "borrowDate": "2026-11-21",
+      "dueDate": "2026-12-21",
+      "status": "returned",
+      "id": "1I1_1J0yGG8",
+      "returnDate": "2026-11-21"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

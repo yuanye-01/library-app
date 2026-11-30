@@ -7,6 +7,13 @@
 ============================================================ -->
 <template>
   <div class="page">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">图书列表</h2>
+        <p class="page-sub">共 {{ filtered.length }} 种在架图书 · 点击行查看详情</p>
+      </div>
+    </div>
+
     <el-card>
       <div class="toolbar">
         <el-input v-model="keyword" placeholder="搜索书名 / 作者" clearable :prefix-icon="Search" class="search-input" />
@@ -19,7 +26,7 @@
         </div>
       </div>
 
-      <el-table :data="filtered" border class="book-table" @row-click="goDetail">
+      <el-table :data="filtered" border stripe class="book-table" @row-click="goDetail">
         <el-table-column label="封面" width="70">
           <template #default="{ row }">
             <BookCover :name="row.name" :category="row.category" :author="row.author" :size="34" />
@@ -116,6 +123,9 @@ export default {
 </script>
 
 <style scoped>
+.page-head { margin-bottom: 14px; }
+.page-title { color: var(--brand); font-size: 20px; }
+.page-sub { color: #909399; font-size: 13px; margin-top: 4px; }
 .toolbar { display: flex; gap: 12px; margin-bottom: 14px; align-items: center; }
 .search-input { width: 260px; }
 .cat-select { width: 160px; }

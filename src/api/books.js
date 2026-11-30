@@ -13,4 +13,10 @@ export function saveBook(book) {
   return book.id ? db.updateBook(book.id, book) : db.createBook(book)
 }
 
-export const removeBook = (id) => db.deleteBook(id)
+export async function removeBook(id) {
+  const borrows = await db.getBorrows()
+  if (borrows.some((record) => record.bookId === id && record.status === 'borrowed')) {
+    throw new Error('这本书仍有未归还的借阅记录，暂时不能删除')
+  }
+  return db.deleteBook(id)
+}

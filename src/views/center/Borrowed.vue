@@ -8,14 +8,33 @@
 ============================================================ -->
 <template>
   <div>
-    <el-alert
-      v-if="overdueCount > 0"
-      type="error"
-      :closable="false"
-      show-icon
-      :title="`您有 ${overdueCount} 本图书已超期未还，请尽快归还！`"
-      class="overdue-alert"
-    />
+    <!-- 超期提醒：更醒目的渐变红条 -->
+    <transition name="fade-slide">
+      <el-alert
+        v-if="overdueCount > 0"
+        type="error"
+        :closable="false"
+        show-icon
+        :title="`您有 ${overdueCount} 本图书已超期未还，请尽快归还！`"
+        class="overdue-alert"
+      />
+    </transition>
+
+    <!-- 统计概览卡：三格数字一眼看清 -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-num">{{ borrowingCount }}</div>
+        <div class="stat-label">在借中</div>
+      </div>
+      <div class="stat-card" :class="{ warn: overdueCount > 0 }">
+        <div class="stat-num">{{ overdueCount }}</div>
+        <div class="stat-label">已超期</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ returnedCount }}</div>
+        <div class="stat-label">已归还</div>
+      </div>
+    </div>
 
     <el-table :data="rows" border :row-class-name="rowClass">
       <el-table-column prop="bookName" label="书名" min-width="220" />
@@ -41,6 +60,8 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <el-empty v-if="rows.length === 0" description="暂无借阅记录，去图书列表借一本吧" :image-size="70" />
 
     <p class="muted summary">
       共 {{ rows.length }} 条：在借 {{ borrowingCount }} / 已还 {{ returnedCount }} / 超期 {{ overdueCount }}（超期行整行标红，借阅上限 5 本）
@@ -117,12 +138,54 @@ export default {
 </script>
 
 <style scoped>
-.overdue-alert { margin-bottom: 14px; }
+/* ---- 统计概览卡 ---- */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 14px 8px 12px;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow-hover);
+}
+.stat-card .stat-num {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--brand);
+  line-height: 1.2;
+}
+.stat-card .stat-label {
+  font-size: 13px;
+  color: #909399;
+  margin-top: 2px;
+}
+.stat-card.warn .stat-num { color: #f56c6c; }
+.stat-card.warn { border-top: 3px solid #f56c6c; }
+
+/* ---- 超期提示条 ---- */
+.overdue-alert {
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(245, 108, 108, 0.25);
+}
+.fade-slide-enter-active { transition: all 0.3s ease-out; }
+.fade-slide-enter-from { opacity: 0; transform: translateY(-6px); }
+
 .summary { margin-top: 12px; text-align: right; }
 .due-red { color: #f56c6c; font-weight: bold; }
-/* 超期整行标红（E6）：穿透 Element Plus 表格行背景 */
+
+/* ---- 超期整行标红（E6）：渐变底 + 穿透 Element Plus 表格行背景 ---- */
 :deep(.overdue-row) {
-  background: #fef0f0 !important;
+  background: linear-gradient(90deg, #fef0f0, #fdeded) !important;
 }
 :deep(.overdue-row td) {
   color: #c45656;

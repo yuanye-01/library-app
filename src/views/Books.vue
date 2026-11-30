@@ -1,20 +1,13 @@
-<!-- ============================================================
-  Books.vue —— F2 图书列表（Table + 搜索 + 分类筛选）
-  检索全部客户端完成：books 整表拉回来，keyword / category
-  两个筛选条件进 computed（教材 4.x 响应式计算的典型用法），
-  输入一变表格立即重算，不发多余请求。
-  行点击进详情（F3 动态路由）；星标列是 O8 收藏。
-============================================================ -->
 <template>
   <div class="page">
     <div class="page-head">
       <div>
         <h2 class="page-title">图书列表</h2>
-        <p class="page-sub">共 {{ filtered.length }} 种在架图书 · 点击行查看详情</p>
+        <p class="page-sub">{{ pageSub }}</p>
       </div>
     </div>
 
-    <el-card>
+    <el-card v-loading="loading">
       <div class="toolbar">
         <el-input v-model="keyword" placeholder="搜索书名 / 作者" clearable :prefix-icon="Search" class="search-input" />
         <el-select v-model="category" placeholder="全部分类" clearable class="cat-select">
@@ -32,14 +25,14 @@
             <BookCover :name="row.name" :category="row.category" :author="row.author" :size="34" />
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="书名" min-width="230" />
-        <el-table-column prop="author" label="作者" width="140" />
+        <el-table-column prop="name" label="书名" min-width="230" show-overflow-tooltip />
+        <el-table-column prop="author" label="作者" width="140" show-overflow-tooltip />
         <el-table-column label="分类" width="130">
           <template #default="{ row }">
             <el-tag>{{ row.category }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="publisher" label="出版社" width="150" />
+        <el-table-column prop="publisher" label="出版社" width="150" show-overflow-tooltip />
         <el-table-column label="库存" width="100">
           <template #default="{ row }">
             <el-tag :type="row.stock > 0 ? 'success' : 'danger'">
@@ -63,11 +56,13 @@
             <el-button size="small" @click.stop="goDetail(row)">详情</el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <el-empty :description="emptyText" :image-size="88" />
+        </template>
       </el-table>
 
-      <p class="muted result-line">
-        共 {{ filtered.length }} 种图书（computed：关键词 + 分类双重过滤，无额外请求）
-      </p>
+      <p class="muted result-line">{{ resultText }}</p>
     </el-card>
   </div>
 </template>
@@ -82,40 +77,95 @@ import BookCover from '../components/BookCover.vue'
 export default {
   name: 'BooksView',
   components: { BookCover },
+
+  // Pinia 在 Options API 下的标准用法：在 setup() 里取 store 并 return。
+  // 不再塞进 data()，避免 store 这种“已经是响应式的对象”再被 data 二次包一层。
+  // 图标组件对象也从这里暴露给模板，data 里只留真正的页面状态。
+  setup() {
+    const user = useUserStore()
+    const fav = useFavoritesStore()
+    return { user, fav, Search, Star, StarFilled }
+  },
+
   data() {
     return {
-      user: useUserStore(),
-      fav: useFavoritesStore(),
-      books: [],
+      books: [], // 全量在架图书（一次拉取，之后搜索/筛选全部纯前端计算）
       keyword: '',
       category: '',
-      Search, Star, StarFilled
+      loading: false
     }
   },
+
   computed: {
-    // 关键词（书名/作者模糊）× 分类（全等）双重过滤 —— 依赖变了自动重算
+    pageSub() {
+      return this.loading
+        ? '正在加载图书数据…'
+        : `共 ${this.filtered.length} 种在架图书 · 点击行查看详情`
+    },
+
+    // 关键词（书名/作者模糊）× 分类（全等）双重过滤。
+    // computed 自带缓存：books / keyword / category 任一变化才重算。
+    // 书名、作者对 null/undefined 做了容错——否则一条脏数据会让整个渲染报错白屏。
     filtered() {
       const kw = this.keyword.trim().toLowerCase()
-      return this.books.filter(
-        (b) =>
-          (!kw || b.name.toLowerCase().includes(kw) || b.author.toLowerCase().includes(kw)) &&
-          (!this.category || b.category === this.category)
+      const cat = this.category
+      return this.books.filter((b) => {
+        const name = String(b.name ?? '').toLowerCase()
+        const author = String(b.author ?? '').toLowerCase()
+        const hitKw = !kw || name.includes(kw) || author.includes(kw)
+        const hitCat = !cat || b.category === cat
+        return hitKw && hitCat
+      })
+    },
+
+    // 分类下拉选项：过滤掉空值，并按中文（拼音）排序，比默认的码位排序更符合直觉
+    categories() {
+      return [...new Set(this.books.map((b) => b.category).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'zh-Hans-CN')
       )
     },
-    categories() {
-      return [...new Set(this.books.map((b) => b.category))].sort()
+
+    // 空状态文案：区分“真没数据”和“筛选无结果”
+    emptyText() {
+      if (!this.books.length) return '暂无图书数据'
+      return this.keyword.trim() || this.category
+        ? '没有符合条件的图书，换个关键词或分类试试'
+        : '书架暂时是空的'
+    },
+
+    resultText() {
+      const total = this.books.length
+      const shown = this.filtered.length
+      const isFiltering = Boolean(this.keyword.trim() || this.category)
+      const tip = 'computed：关键词 + 分类双重过滤，无额外请求'
+      return isFiltering && shown !== total
+        ? `筛选出 ${shown} 种（共 ${total} 种）· ${tip}`
+        : `共 ${total} 种图书 · ${tip}`
     }
   },
+
   mounted() {
     this.load()
   },
+
   methods: {
     async load() {
+      this.loading = true
       try {
-        this.books = await fetchBooks()      // 失败提示由 axios 拦截器统一弹出，表格留空不崩
-      } catch (e) { /* 已由拦截器提示 */ }
+        const list = await fetchBooks()
+        // 容错：接口偶尔返回包了一层的数据或 null 时，保证 books 一定是数组，
+        // 否则 computed 里的 .filter 会直接把页面崩掉
+        this.books = Array.isArray(list) ? list : []
+      } catch (e) {
+        /* 失败提示由 axios 拦截器统一弹出，表格留空不崩 */
+      } finally {
+        // 无论成功失败都要复位 loading，失败时页面才不会一直转圈
+        this.loading = false
+      }
     },
+
     goDetail(row) {
+      if (!row || row.id == null) return
       this.$router.push('/book/' + row.id)
     }
   }

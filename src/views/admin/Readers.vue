@@ -173,7 +173,15 @@ export default {
       return row.overdue ? 'overdue-row' : ''
     },
     openDialog(row) {
-      this.form = row ? { ...row, password: '' } : EMPTY_FORM()
+      // 编辑时剔除表格行派生的统计字段（borrowedCount/overdueCount）。
+      // password 保留原值不置空：PUT 是整条替换，缺了 password 字段会把
+      // 读者的密码真正删掉，导致其保存后再也无法登录（编辑弹窗本就不显示密码框）。
+      if (row) {
+        const { borrowedCount, overdueCount, ...data } = row
+        this.form = data
+      } else {
+        this.form = EMPTY_FORM()
+      }
       this.dialogVisible = true
     },
     save() {
@@ -188,7 +196,9 @@ export default {
         this.saving = true
         try {
           if (this.form.id) {
-            await updateReader(this.form.id, { ...this.form, password: undefined })
+            // 编辑：完整回传（含原 password）——PUT 整条替换，缺字段即丢失；
+            // 密码修改只走下方 resetPwd(重置为123456)，编辑弹窗不碰密码。
+            await updateReader(this.form.id, this.form)
           } else {
             await createReader(this.form)
           }
